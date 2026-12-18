@@ -3,6 +3,7 @@ package main
 import (
 	"flag"
 	"fmt"
+	"net/http"
 	"os"
 	"regexp"
 	"sort"
@@ -87,6 +88,8 @@ func splitSet(s string) map[string]bool {
 type commonFlags struct {
 	vmURL    string
 	amURL    string
+	vmClient *http.Client
+	amClient *http.Client
 	dates    string
 	severity string
 	format   string
@@ -115,6 +118,12 @@ func (c *commonFlags) resolve(formats, groupBys []string) (*time.Location, []tim
 	}
 	c.vmURL = cfg.VM
 	c.amURL = cfg.AM
+	if c.vmClient, err = newHTTPClient(cfg.VMCert, cfg.VMKey, c.timeout); err != nil {
+		return nil, nil, err
+	}
+	if c.amClient, err = newHTTPClient(cfg.AMCert, cfg.AMKey, c.timeout); err != nil {
+		return nil, nil, err
+	}
 	loc, err := time.LoadLocation(c.tz)
 	if err != nil {
 		return nil, nil, fmt.Errorf("timezone %q: %w", c.tz, err)

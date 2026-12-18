@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
-	"net/http"
 	"os"
 	"sort"
 	"strings"
@@ -65,13 +64,12 @@ Flags:
 		return fmt.Errorf("unknown -filter %q (want %s)", o.filter, strings.Join(muteFilters, "|"))
 	}
 
-	client := &http.Client{Timeout: o.timeout}
-	sil, err := fetchSilences(client, o.amURL)
+	sil, err := fetchSilences(o.amClient, o.amURL)
 	if err != nil {
 		return err
 	}
 
-	meta, err := fetchAlertSeries(client, o.vmURL, days[0].AddDate(0, 0, -30), time.Now())
+	meta, err := fetchAlertSeries(o.vmClient, o.vmURL, days[0].AddDate(0, 0, -30), time.Now())
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "alerts-cli: alert metadata unavailable (%v), severity/group may be unknown\n", err)
 	}

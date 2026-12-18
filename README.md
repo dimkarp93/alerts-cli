@@ -47,7 +47,28 @@ cd ~/tools/alerts-cli && make
 }
 ```
 
-Без файла или без одного из полей `alerts-cli` завершается с ошибкой в stderr. Для отдельного
+Без файла или без одного из полей `alerts-cli` завершается с ошибкой в stderr.
+
+Если источник закрыт mTLS (например, приложение Teleport), к нему можно указать клиентский
+сертификат необязательными полями `vm_cert`/`vm_key` и `am_cert`/`am_key` (задаются парой,
+`~/` раскрывается). У каждого приложения Teleport свой сертификат, его выдаёт
+`tsh apps login <app>`:
+
+```json
+{
+  "vm": "https://victoriametrics-teleport.example",
+  "am": "https://alertmanager-teleport.example",
+  "vm_cert": "~/.tsh/keys/<proxy>/<user>-app/<cluster>/victoriametrics.crt",
+  "vm_key": "~/.tsh/keys/<proxy>/<user>-app/<cluster>/victoriametrics.key",
+  "am_cert": "~/.tsh/keys/<proxy>/<user>-app/<cluster>/alertmanager.crt",
+  "am_key": "~/.tsh/keys/<proxy>/<user>-app/<cluster>/alertmanager.key"
+}
+```
+
+Сертификаты Teleport живут недолго: когда истекут, `alerts-cli` сообщит об этом, и нужно
+повторить `tsh apps login victoriametrics` и `tsh apps login alertmanager`.
+
+Для отдельного
 контура (например, test) держите отдельный конфиг и меняйте симлинк
 `~/.config/alerts-cli/config.json` на нужный файл перед запуском.
 

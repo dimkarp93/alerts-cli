@@ -3,7 +3,6 @@ package main
 import (
 	"flag"
 	"fmt"
-	"net/http"
 	"os"
 	"sort"
 	"strings"
@@ -65,7 +64,6 @@ Flags:
 	}
 
 	sevFilter := splitSet(o.severity)
-	client := &http.Client{Timeout: o.timeout}
 	query := buildQuery(o.state, o.env, o.selector)
 
 	var eps []episode
@@ -78,7 +76,7 @@ Flags:
 		if !to.After(from) {
 			continue
 		}
-		s, err := queryRange(client, o.vmURL, query, from, to, o.step)
+		s, err := queryRange(o.vmClient, o.vmURL, query, from, to, o.step)
 		if err != nil {
 			return err
 		}
@@ -99,7 +97,7 @@ Flags:
 
 	silencesKnown := false
 	if !o.noSilences {
-		sil, err := fetchSilences(client, o.amURL)
+		sil, err := fetchSilences(o.amClient, o.amURL)
 		if err != nil {
 			fmt.Fprintf(os.Stderr, "alerts-cli: silences unavailable (%v), mute state unknown\n", err)
 		} else {
